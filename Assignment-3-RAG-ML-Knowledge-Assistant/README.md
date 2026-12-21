@@ -2,7 +2,7 @@
 
 > **AI assistance disclosure:** this work was prepared with the help of an AI assistant (Claude, by Anthropic). The notebooks were executed and their outputs checked against the written analysis.
 
-A Retrieval-Augmented Generation system over *Introduction to Machine Learning with Python* (Müller & Guido). It answers ML/DL questions using only passages retrieved from the book, with page citations.
+A Retrieval-Augmented Generation system over *Introduction to Machine Learning with Python* (Müller & Guido). It retrieves passages for ML/DL questions and instructs the model to answer from that context, with page citations. Citation checks do not guarantee that every generated claim is supported.
 
 **File:** `RAG_ML_Knowledge_Assistant.ipynb`
 

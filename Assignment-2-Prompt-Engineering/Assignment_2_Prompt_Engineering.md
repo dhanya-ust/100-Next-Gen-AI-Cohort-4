@@ -277,8 +277,17 @@ PASS, FLAG or NOT ENOUGH DATA, and one short evidence line that cites fields fro
  6. Duplicate or repeated amounts
 
 SCORING
-- Risk score per transaction 0 to 100. Each FLAG adds points; the points are listed in your
-  output. Do not exceed 60 if fewer than 2 flags are supported by the data.
+- Risk score per transaction 0 to 100. For each check marked FLAG, add the fixed points below;
+  show the points and evidence in the output. A check marked NOT ENOUGH DATA adds 0 points and
+  lowers confidence. Do not exceed 60 if fewer than 2 flags are supported by the data.
+- Amount at least 5x the stated average: +20.
+- At least 2 transactions within a 5-minute window: +15.
+- Travel between locations is clearly impossible from the stated timestamps and locations: +25.
+- A device is explicitly identified as new: +15.
+- Merchant category is on a risk list supplied in the input: +10. Without such a list, mark this
+  check NOT ENOUGH DATA; do not infer risk from the category name alone.
+- Same card, amount and merchant repeated within 5 minutes: +15.
+- Add each check's points once; cap the total at 100. Use the specified bands on the resulting score.
 - Bands: 0-30 Low, 31-60 Medium, 61-100 High.
 - Add a "confidence" of Low/Medium/High reflecting how complete the data is, not how scary it looks.
 
@@ -289,11 +298,13 @@ RULES
   ("consistent with card testing"); label interpretations as "possible".
 - If evidence is thin, say "insufficient evidence" instead of raising the score.
 
-OUTPUT: a JSON array, one object per transaction:
-{"id":"", "checks":{"amount":{"result":"","evidence":""}, ...}, "flags":n, "score":n,
- "band":"", "confidence":"", "recommended_action":"allow | step-up verification | hold for analyst review",
- "key_uncertainty":""}
-Then a 3-line portfolio summary naming the highest-risk transaction IDs.
+OUTPUT: valid JSON only, as an object with a "transactions" array (one object per transaction)
+and a "portfolio_summary" array containing exactly 3 strings that name the highest-risk
+transaction IDs:
+{"transactions":[{"id":"", "checks":{"amount":{"result":"","evidence":"","points":n}, ...},
+ "flags":n, "score":n, "band":"", "confidence":"",
+ "recommended_action":"allow | step-up verification | hold for analyst review",
+ "key_uncertainty":""}],"portfolio_summary":["","",""]}
 ```
 
 ### Decision: Chain of Thought, Tree of Thought, or controlled reasoning?
